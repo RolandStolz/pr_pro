@@ -31,13 +31,14 @@ class TestSingleExercise:
 
     def test_from_prev_component(self):
         """Tests the powerful from_prev_component method."""
-        prev_component = SingleExercise(exercise=backsquat)
+        prev_component = SingleExercise(exercise=backsquat, notes='Notes')
         prev_component.add_repeating_set(3, backsquat.create_set(reps=10, weight=100))
 
         # Test case 1: Add 1 set, decrease reps by 2, increase weight by 10
         new_comp = SingleExercise.from_prev_component(prev_component, sets=+1, reps=-2, weight=+10)
         assert type(new_comp.sets) is list
         assert isinstance(new_comp.sets[0], RepsAndWeightsSet)
+        assert new_comp.notes == 'Notes'
 
         assert len(new_comp.sets) == 4  # 3 + 1
         assert new_comp.sets[0].reps == 8  # 10 - 2
@@ -97,7 +98,7 @@ class TestExerciseGroup:
 
     def test_from_prev_component_group(self):
         """Tests the from_prev_component method for groups."""
-        prev_group = ExerciseGroup(exercises=[bench_press, deadlift])
+        prev_group = ExerciseGroup(exercises=[bench_press, deadlift], notes='Notes')
         prev_group.add_repeating_group_sets(
             2,
             {
@@ -110,6 +111,7 @@ class TestExerciseGroup:
         new_group = ExerciseGroup.from_prev_component(prev_group, reps=(+2, 0), weight=(+5, +5))
 
         assert len(new_group.exercise_sets_dict[bench_press]) == 2
+        assert new_group.notes == 'Notes'
 
         assert isinstance(new_group.exercise_sets_dict[bench_press][0], RepsAndWeightsSet)
         assert isinstance(new_group.exercise_sets_dict[deadlift][0], RepsAndWeightsSet)

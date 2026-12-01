@@ -116,7 +116,7 @@ class WorkoutSession(BaseModel):
 
 
 def single_exercise_from_prev_session(
-    previous_session: WorkoutSession, exercise: Exercise_t, **kwargs
+    previous_session: WorkoutSession, exercise: Exercise_t, remove_notes: bool = True, **kwargs
 ) -> SingleExercise:
     """
     Create a SingleExercise component based on a previous session's component.
@@ -124,11 +124,17 @@ def single_exercise_from_prev_session(
     prev_component = previous_session.get_component_by_exercise(exercise)
     if not prev_component:
         raise ValueError(f'No previous component found for exercise {exercise.name}.')
-    return SingleExercise.from_prev_component(prev_component, **kwargs)
+    exercise = SingleExercise.from_prev_component(prev_component, **kwargs)
+    if remove_notes:
+        exercise.set_notes('')
+    return exercise
 
 
 def exercise_group_from_prev_session(
-    previous_session: WorkoutSession, exercises: list[Exercise_t], **kwargs
+    previous_session: WorkoutSession,
+    exercises: list[Exercise_t],
+    remove_notes: bool = True,
+    **kwargs,
 ) -> ExerciseGroup:
     """
     Create an ExerciseGroup component based on a previous session's component.
@@ -138,4 +144,7 @@ def exercise_group_from_prev_session(
         raise ValueError(
             f'No previous component found for exercises {", ".join(e.name for e in exercises)}.'
         )
-    return ExerciseGroup.from_prev_component(prev_component, **kwargs)
+    group = ExerciseGroup.from_prev_component(prev_component, **kwargs).set_notes('')
+    if remove_notes:
+        group.set_notes('')
+    return group
