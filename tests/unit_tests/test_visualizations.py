@@ -50,6 +50,22 @@ def test_phase_plot_pools_sessions_into_a_box_per_phase(example_program):
     assert all(isinstance(patch, PathPatch) for patch in axis.patches)
 
 
+def test_line_kind_draws_a_line_through_the_sessions(example_program):
+    (axis,) = plot_session_metrics(example_program, [TOTAL_REPS], kind='line').axes
+
+    (line,) = axis.get_lines()
+    assert len(line.get_xydata()) == len(example_program.workout_session_dict)
+    assert not axis.patches
+
+
+def test_line_kind_keeps_phases_in_program_order(example_program):
+    (axis,) = plot_phase_metrics(example_program, [TOTAL_REPS], kind='line').axes
+
+    assert [label.get_text() for label in axis.get_xticklabels()] == list(
+        example_program.program_phases
+    )
+
+
 def test_one_axes_per_metric(example_program):
     figure = plot_session_metrics(example_program, [TOTAL_REPS, INTENSITY])
 

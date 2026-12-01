@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from typing import Literal
 
 import matplotlib.pyplot as plt
 import pandas as pd
@@ -15,6 +16,12 @@ from pr_pro.program import Program
 from pr_pro.visualization.common import UNPHASED, phase_of_session, phase_order
 
 DEFAULT_VOLUME_INTENSITY_METRICS = (TOTAL_REPS, INTENSITY)
+
+PlotKind = Literal['auto', 'line']
+"""
+'auto' picks a bar or a box per panel. \\
+'line' draws the trend across the groups.
+"""
 
 
 def build_metrics_df(program: Program, metrics: Sequence[Metric]) -> pd.DataFrame:
@@ -43,7 +50,12 @@ def build_metrics_df(program: Program, metrics: Sequence[Metric]) -> pd.DataFram
 
 
 def _plot_metrics(
-    program: Program, metrics: Sequence[Metric], group_by: str, order: list[str], show: bool
+    program: Program,
+    metrics: Sequence[Metric],
+    group_by: str,
+    order: list[str],
+    show: bool,
+    kind: PlotKind,
 ) -> Figure:
     """One axes per metric, over a shared x axis of groups."""
     df = build_metrics_df(program, metrics)
@@ -65,8 +77,13 @@ def _plot_metrics(
         data = by_metric.get(metric.label)
         if data is None:
             continue
+        if kind == 'line':
+            # A categorical x keeps the groups in the given order; where a group holds
+            # several values, the line follows their mean and a band shows the spread.
+            ordered = data.assign(**{group_by: pd.Categorical(data[group_by], categories=order)})
+            sns.lineplot(ordered, x=group_by, y='value', ax=axis, color=color, marker='o')
         # One value per group leaves no spread to show, so it stays a bar.
-        if data.groupby(group_by).size().max() == 1:
+        elif data.groupby(group_by).size().max() == 1:
             sns.barplot(data, x=group_by, y='value', order=order, ax=axis, color=color)
         else:
             sns.boxplot(data, x=group_by, y='value', order=order, ax=axis, color=color)
@@ -85,21 +102,25 @@ def plot_session_metrics(
     program: Program,
     metrics: Sequence[Metric] = DEFAULT_VOLUME_INTENSITY_METRICS,
     show: bool = False,
+    kind: PlotKind = 'auto',
 ) -> Figure:
     """Plot each metric per session."""
-    return _plot_metrics(program, metrics, 'session', list(program.workout_session_dict), show)
+    return _plot_metrics(
+        program, metrics, 'session', list(program.workout_session_dict), show, kind
+    )
 
 
 def plot_phase_metrics(
     program: Program,
     metrics: Sequence[Metric] = DEFAULT_VOLUME_INTENSITY_METRICS,
     show: bool = False,
+    kind: PlotKind = 'auto',
 ) -> Figure:
     """Plot each metric per phase, pooling the values of the sessions it holds."""
     if not program.program_phases:
         raise ValueError(f'Program {program.name} defines no phases to group by.')
 
-    return _plot_metrics(program, metrics, 'phase', phase_order(program), show)
+    return _plot_metrics(program, metrics, 'phase', phase_order(program), show, kind)
 
 
 if __name__ == '__main__':  # pragma: no cover
