@@ -6,8 +6,15 @@ from pr_pro.workout_session import WorkoutSession
 
 
 class Metric(NamedTuple):
+    """A quantity read off a workout session.
+
+    `additive` marks a metric whose values add up. Metrics that do not add, such as intensities, keep every
+    value and are summarized as a distribution instead.
+    """
+
     label: str
     values: Callable[[WorkoutSession], list[float]]
+    additive: bool = False
 
 
 def set_intensity(set: WorkingSet) -> float | None:
@@ -62,7 +69,11 @@ def session_relative_intensities(session: WorkoutSession) -> list[float]:
     return relative_intensities
 
 
-TOTAL_REPS = Metric('Total reps', lambda session: [float(session_total_reps(session))])
-TOTAL_SETS = Metric('Total sets', lambda session: [float(session.get_number_of_sets())])
+TOTAL_REPS = Metric(
+    'Total reps', lambda session: [float(session_total_reps(session))], additive=True
+)
+TOTAL_SETS = Metric(
+    'Total sets', lambda session: [float(session.get_number_of_sets())], additive=True
+)
 INTENSITY = Metric('Intensity (fraction of 1RM)', session_intensities)
 RELATIVE_INTENSITY = Metric('Relative intensity', session_relative_intensities)

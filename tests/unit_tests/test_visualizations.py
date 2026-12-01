@@ -43,8 +43,22 @@ def test_session_plot_draws_a_bar_per_session(example_program):
     assert all(isinstance(patch, Rectangle) for patch in axis.patches)
 
 
-def test_phase_plot_pools_sessions_into_a_box_per_phase(example_program):
+def test_phase_plot_sums_an_additive_metric_into_a_bar_per_phase(example_program):
     (axis,) = plot_phase_metrics(example_program, [TOTAL_REPS]).axes
+
+    totals = [
+        sum(
+            TOTAL_REPS.values(example_program.workout_session_dict[session_id])[0]
+            for session_id in session_ids
+        )
+        for session_ids in example_program.program_phases.values()
+    ]
+    assert all(isinstance(patch, Rectangle) for patch in axis.patches)
+    assert [patch.get_height() for patch in axis.patches] == pytest.approx(totals)
+
+
+def test_phase_plot_keeps_a_non_additive_metric_as_a_box_per_phase(example_program):
+    (axis,) = plot_phase_metrics(example_program, [INTENSITY]).axes
 
     assert len(axis.patches) == len(example_program.program_phases)
     assert all(isinstance(patch, PathPatch) for patch in axis.patches)

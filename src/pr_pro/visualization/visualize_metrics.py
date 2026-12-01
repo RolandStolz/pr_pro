@@ -57,7 +57,12 @@ def _plot_metrics(
     show: bool,
     kind: PlotKind,
 ) -> Figure:
-    """One axes per metric, over a shared x axis of groups."""
+    """One axes per metric, over a shared x axis of groups.
+
+    An additive metric is summed within each group, so a phase shows the total of its
+    sessions rather than their mean. Without this, a phase that holds more sessions than
+    its neighbours reads as no heavier than they are.
+    """
     df = build_metrics_df(program, metrics)
 
     figure, axes_array = plt.subplots(
@@ -77,6 +82,8 @@ def _plot_metrics(
         data = by_metric.get(metric.label)
         if data is None:
             continue
+        if metric.additive:
+            data = data.groupby(group_by, as_index=False)['value'].sum()
         if kind == 'line':
             # A categorical x keeps the groups in the given order; where a group holds
             # several values, the line follows their mean and a band shows the spread.
