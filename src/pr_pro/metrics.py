@@ -65,6 +65,4 @@ def session_relative_intensities(session: WorkoutSession) -> list[float]:
 TOTAL_REPS = Metric('Total reps', lambda session: [float(session_total_reps(session))])
 TOTAL_SETS = Metric('Total sets', lambda session: [float(session.get_number_of_sets())])
 INTENSITY = Metric('Intensity (fraction of 1RM)', session_intensities)
-RELATIVE_INTENSITY = Metric(
-    'Relative intensity (set estimated 1RM fraction of 1RM)', session_relative_intensities
-)
+RELATIVE_INTENSITY = Metric('Relative intensity', session_relative_intensities)

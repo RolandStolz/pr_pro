@@ -9,11 +9,12 @@ from pr_pro.workout_session import (
 
 def test_single_exercise_from_prev_session_success(session_a, exercise_component):
     """Tests successfully creating a component from a previous session."""
-    session_a.add_component(exercise_component)
+    session_a.add_component(exercise_component.set_notes('Notes'))
     new_component = single_exercise_from_prev_session(session_a, backsquat, sets=+1, weight=-10)
     assert new_component.exercise == backsquat
     assert len(new_component.sets) == 5
     assert new_component.sets[0].weight == 90  # type: ignore
+    assert new_component.notes == ''
 
 
 def test_single_exercise_from_prev_session_not_found(session_a):
@@ -24,7 +25,7 @@ def test_single_exercise_from_prev_session_not_found(session_a):
 
 def test_exercise_group_from_prev_session_success(session_a, exercise_group_component):
     """Tests creating an ExerciseGroup from a previous session."""
-    session_a.add_component(exercise_group_component)
+    session_a.add_component(exercise_group_component.set_notes('Notes'))
     print(session_a)
     new_group = exercise_group_from_prev_session(
         session_a, [deadlift, pullup], sets=+1, reps=(+2, +1)
@@ -35,6 +36,7 @@ def test_exercise_group_from_prev_session_success(session_a, exercise_group_comp
     assert new_group.exercise_sets_dict[deadlift][0].reps == 7  # type: ignore
     assert len(new_group.exercise_sets_dict[pullup]) == 4
     assert new_group.exercise_sets_dict[pullup][0].reps == 9  # type: ignore
+    assert new_group.notes == ''
 
 
 def test_exercise_group_from_prev_session_not_found(session_a):
